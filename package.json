@@ -1,0 +1,10 @@
+{
+  "name": "couple-game-box",
+  "version": "1.0.0",
+  "description": "甜甜双人游乐场 - 异地情侣可爱风双人游戏与心愿清单系统",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
