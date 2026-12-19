@@ -31,7 +31,7 @@ function openRoomSettingsModal() {
   const { p1, p2 } = state.players;
   const partnerRole = myRole === 'p1' ? 'p2' : 'p1';
   const inviteUrl = roomCode
-    ? `${window.location.origin}/?room=${encodeURIComponent(roomCode)}&role=${partnerRole}`
+    ? `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(roomCode)}&role=${partnerRole}`
     : '';
 
   const card = openModal(`
@@ -140,7 +140,7 @@ function openRoomSettingsModal() {
     store.checkServerHealth().then((res) => {
       if (!document.body.contains(healthPill)) return;
       if (res.ok) {
-        healthPill.textContent = '🟢 联机服务已连接';
+        healthPill.textContent = res.label || '🟢 联机服务已连接';
         healthPill.style.background = '#ECFDF5';
         healthPill.style.color = '#047857';
       } else {
@@ -192,9 +192,9 @@ function openRoomSettingsModal() {
   }
 
   card.querySelectorAll('[data-set-role]').forEach((btn) => {
-    btn.onclick = () => {
+    btn.onclick = async () => {
       sound.playPop();
-      store.setMyRole(btn.dataset.setRole);
+      await store.setMyRole(btn.dataset.setRole);
       openRoomSettingsModal();
     };
   });

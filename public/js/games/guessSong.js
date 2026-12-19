@@ -1,6 +1,7 @@
 import { MUSIC_PRESETS } from '../data/gameContent.js';
 import { esc, showToast } from '../ui/dom.js';
 import { sound, launchConfetti } from '../ui/sound.js';
+import { fetchPresetSongs, searchOnlineSongs } from '../ui/musicClient.js';
 
 let audioEl = null;
 let lastPlayedKey = '';
@@ -31,18 +32,14 @@ async function loadPreset(store, presetKey) {
   isLoadingTracks = true;
   try {
     showToast('🎵 正在从在线曲库加载试听歌单...');
-    const resp = await fetch(`/api/music/preset/${encodeURIComponent(presetKey)}`);
-    const data = await resp.json();
-    if (!resp.ok || !Array.isArray(data.tracks) || data.tracks.length === 0) {
-      throw new Error(data.error || '暂时未获取到试听歌曲');
-    }
+    const tracks = await fetchPresetSongs(presetKey);
     stopGuessSongAudio();
     await store.dispatch('guessSong:setPlaylist', {
       presetKey,
-      playlist: data.tracks
+      playlist: tracks
     });
     sound.playSuccess();
-    showToast(`✅ 已加载 ${data.tracks.length} 首可试听歌曲！`);
+    showToast(`✅ 已加载 ${tracks.length} 首可试听歌曲！`);
   } catch (err) {
     showToast(`⚠️ ${err.message}`);
   } finally {
@@ -60,18 +57,14 @@ async function searchSongs(store, query) {
   isLoadingTracks = true;
   try {
     showToast(`🔍 正在搜索 "${q}"...`);
-    const resp = await fetch(`/api/music/search?q=${encodeURIComponent(q)}&limit=25`);
-    const data = await resp.json();
-    if (!resp.ok || !Array.isArray(data.tracks) || data.tracks.length === 0) {
-      throw new Error(data.error || '没找到可试听的歌曲，换个关键词试试~');
-    }
+    const tracks = await searchOnlineSongs(q, 25);
     stopGuessSongAudio();
     await store.dispatch('guessSong:setPlaylist', {
       presetKey: `search:${q}`,
-      playlist: data.tracks
+      playlist: tracks
     });
     sound.playSuccess();
-    showToast(`🎶 找到 ${data.tracks.length} 首可试听歌曲！`);
+    showToast(`🎶 找到 ${tracks.length} 首可试听歌曲！`);
   } catch (err) {
     showToast(`⚠️ ${err.message}`);
   } finally {
